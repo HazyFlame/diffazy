@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>diffazy</title>
+<link rel="stylesheet" href="app.css" />
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <img class="logo" src="logo.png" alt="diffazy" width="34" height="34" />
+      <div class="brand-text">
+        <h1>diffazy</h1>
+        <p>Tự format JSON / XML · sắp xếp theo param · tô màu khác biệt</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btnSample" class="btn ghost" title="Nạp một cặp dữ liệu mẫu">Dữ liệu mẫu</button>
+      <button id="btnSwap" class="btn ghost" title="Hoán đổi A và B">⇄ Đổi bên</button>
+      <button id="btnClear" class="btn ghost" title="Xoá cả hai ô nhập">Xoá hết</button>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <section class="inputs">
+      <article class="pane">
+        <div class="pane-head">
+          <span class="pane-title"><i class="dot dot-a"></i>Bản gốc&nbsp;<span class="tag-a">A</span></span>
+          <div class="pane-meta">
+            <span class="badge" id="fmtLeft">—</span>
+            <span class="muted" id="countLeft">0 dòng</span>
+            <button class="linkbtn" data-norm="left" type="button">Xem chuẩn hoá</button>
+          </div>
+        </div>
+        <textarea id="inputLeft" spellcheck="false" autocomplete="off"
+          placeholder='Dán JSON, XML hoặc text thường...&#10;Ví dụ: {"id":1,"name":"An"}'></textarea>
+        <div class="pane-foot">
+          <span class="note hidden" id="noteLeft"></span>
+          <pre class="norm hidden" id="normLeft"></pre>
+        </div>
+      </article>
+
+      <article class="pane">
+        <div class="pane-head">
+          <span class="pane-title"><i class="dot dot-b"></i>Bản mới&nbsp;<span class="tag-b">B</span></span>
+          <div class="pane-meta">
+            <span class="badge" id="fmtRight">—</span>
+            <span class="muted" id="countRight">0 dòng</span>
+            <button class="linkbtn" data-norm="right" type="button">Xem chuẩn hoá</button>
+          </div>
+        </div>
+        <textarea id="inputRight" spellcheck="false" autocomplete="off"
+          placeholder='Dán JSON, XML hoặc text thường...&#10;Ví dụ: {"id":1,"name":"Bình"}'></textarea>
+        <div class="pane-foot">
+          <span class="note hidden" id="noteRight"></span>
+          <pre class="norm hidden" id="normRight"></pre>
+        </div>
+      </article>
+    </section>
+
+    <section class="controls">
+      <div class="controls-group">
+        <label class="switch" title="Sắp xếp key của object / attribute theo alphabet">
+          <input type="checkbox" id="optSortKeys" checked />
+          <span class="track"></span><span class="switch-label">Sort key</span>
+        </label>
+        <label class="switch" title="Sắp xếp phần tử trong array / thẻ con theo param">
+          <input type="checkbox" id="optSortArrays" checked />
+          <span class="track"></span><span class="switch-label">Sort array</span>
+        </label>
+        <label class="switch" title="Bỏ qua khác biệt chữ hoa / chữ thường">
+          <input type="checkbox" id="optIgnoreCase" />
+          <span class="track"></span><span class="switch-label">Bỏ qua hoa/thường</span>
+        </label>
+        <label class="switch" title="Gộp nhiều khoảng trắng thành một (chỉ với text thường)">
+          <input type="checkbox" id="optIgnoreWs" />
+          <span class="track"></span><span class="switch-label">Bỏ qua khoảng trắng</span>
+        </label>
+      </div>
+
+      <div class="controls-group right">
+        <label class="field">
+          <span>Param sắp xếp</span>
+          <input id="optArrayKey" type="text" placeholder="id / code… (trống = tự dò)" spellcheck="false" />
+        </label>
+        <label class="field">
+          <span>Định dạng</span>
+          <select id="optFormat">
+            <option value="auto">Tự động</option>
+            <option value="json">JSON</option>
+            <option value="xml">XML</option>
+            <option value="text">Text</option>
+          </select>
+        </label>
+        <button id="btnCompare" class="btn primary" type="button">So sánh <kbd>Ctrl</kbd><kbd>↵</kbd></button>
+      </div>
+    </section>
+
+    <section class="results">
+      <div class="result-bar">
+        <div class="stats" id="stats">
+          <span class="muted">Chưa có kết quả</span>
+        </div>
+        <div class="result-tools">
+          <label class="switch small" title="Ẩn các dòng giống nhau, chỉ giữ ngữ cảnh 1 dòng">
+            <input type="checkbox" id="optOnlyDiff" />
+            <span class="track"></span><span class="switch-label">Chỉ khác biệt</span>
+          </label>
+          <div class="segmented" id="viewMode">
+            <button type="button" data-view="split" class="active">Song song</button>
+            <button type="button" data-view="unified">Hợp nhất</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="diff-scroll" id="diffScroll">
+        <div class="empty" id="emptyState">
+          <div class="empty-icon">⇄</div>
+          <h2>Chưa có gì để so sánh</h2>
+          <p>Dán dữ liệu vào hai ô phía trên rồi bấm <b>So sánh</b> — hoặc thử <b>Dữ liệu mẫu</b>.</p>
+        </div>
+        <table class="diff" id="diffTable" hidden>
+          <colgroup>
+            <col class="col-ln" /><col class="col-code" /><col class="col-ln" /><col class="col-code" />
+          </colgroup>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="statusbar">
+    <span id="statusText">Sẵn sàng</span>
+    <span class="status-right">
+      <span id="engineTag" class="engine">engine: …</span>
+      <span class="sep">·</span>
+      <span id="timing">—</span>
+    </span>
+  </footer>
+
+</div>
+<script>
+  // Hien loi JS ra thanh trang thai de de debug trong webview
+  window.addEventListener('error', function (e) {
+    var msg = (e && (e.message || (e.error && e.error.message))) || 'unknown';
+    if (e && e.filename) msg += ' @ ' + String(e.filename).split('/').pop() + ':' + e.lineno + ':' + e.colno;
+    window.__diffErr = msg;
+  });
+  window.addEventListener('load', function () {
+    if (!window.__diffReady) {
+      var msg = window.__diffErr ? ('Lỗi JS: ' + window.__diffErr) : 'Không nạp được app.js';
+      var s = document.getElementById('statusText');
+      if (s) s.textContent = msg;
+      document.title = 'diffazy - ' + msg;
+    }
+  });
+</script>
+<script src="app.js"></script>
+</body>
+</html>

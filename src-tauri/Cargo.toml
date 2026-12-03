@@ -1,0 +1,26 @@
+[package]
+name = "diffazy"
+version = "0.1.0"
+description = "diffazy - so sanh text / JSON / XML voi chuan hoa thong minh"
+authors = ["diffazy"]
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "diffazy_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+quick-xml = "0.36"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

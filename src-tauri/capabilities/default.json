@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "Quyen mac dinh cho cua so chinh",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
