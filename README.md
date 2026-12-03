@@ -102,15 +102,17 @@ Muốn dev nhanh có hot-reload thì cài Tauri CLI và dùng `cargo tauri dev`
 
 ## Logo & icon
 
-`logo.png` (badge 806×806 có sẵn chữ "diffazy") là nguồn duy nhất. Sinh lại bộ icon:
+`logo.png` (badge vuông trên nền tối, có glow) là nguồn duy nhất. Sinh lại bộ icon:
 
 ```bash
-python tools/gen_icons.py     # cần Pillow: pip install pillow
+python tools/gen_icons.py     # cần Pillow + numpy: pip install pillow numpy
 ```
 
-Script cắt đúng phần badge, xuất `src-tauri/icons/{16,24,32,48,64,128,256,512}.png`
-+ `icon.ico` + `dist/logo.png`. Với 16/24/32 px, script vẽ lại badge và chỉ giữ 2
-panel (bỏ chữ) để icon không bị nhoè.
+Script tự dò bbox badge theo ngưỡng sáng nên **đổi logo chỉ cần chạy lại**, không phải
+sửa toạ độ. Nó cắt badge, bỏ nền đen + glow, bo góc thành trong suốt, rồi xuất
+`src-tauri/icons/{16,24,32,48,64,128,256,512}.png` + `icon.ico` + `dist/logo.png`.
+Với 16/24/32 px, script vẽ lại badge (gradient lấy từ logo) và phóng to phần nội dung
+(2 trang tài liệu + mũi tên) để icon không bị nhoè.
 
 ## Ghi chú kỹ thuật
 
